@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+ <application android:label="Widget Skrip" android:theme="@style/Theme.WidgetSkrip"
+   android:usesCleartextTraffic="false">
+  <activity android:name=".MainActivity" android:exported="true">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+  <activity android:name=".ConfigActivity" android:exported="true">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
+  </activity>
+  <activity android:name=".InputActivity" android:exported="false"
+    android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+  <activity android:name=".ConfirmUrlActivity" android:exported="false"
+    android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+  <activity android:name=".ShareActivity" android:exported="true" android:label="Kirim ke widget">
+   <intent-filter>
+    <action android:name="android.intent.action.SEND"/>
+    <category android:name="android.intent.category.DEFAULT"/>
+    <data android:mimeType="text/plain"/>
+   </intent-filter>
+   <intent-filter>
+    <action android:name="android.intent.action.PROCESS_TEXT"/>
+    <category android:name="android.intent.category.DEFAULT"/>
+    <data android:mimeType="text/plain"/>
+   </intent-filter>
+  </activity>
+  <receiver android:name=".NotifyReceiver" android:exported="false"/>
+  <receiver android:name=".SmallWidgetReceiver" android:exported="true" android:label="Widget Skrip Kecil">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small"/>
+  </receiver>
+  <receiver android:name=".MediumWidgetReceiver" android:exported="true" android:label="Widget Skrip Sedang">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_medium"/>
+  </receiver>
+  <receiver android:name=".LargeWidgetReceiver" android:exported="true" android:label="Widget Skrip Besar">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large"/>
+  </receiver>
+ </application>
+</manifest>
