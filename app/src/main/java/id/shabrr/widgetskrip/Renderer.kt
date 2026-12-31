@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.*
 import androidx.glance.action.*
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.unit.ColorProvider
 import androidx.glance.appwidget.*
 import androidx.glance.appwidget.components.Scaffold
 import androidx.glance.appwidget.lazy.*
@@ -70,7 +73,7 @@ fun RenderNode(node: Node, widgetId: Long) {
     if (node.fillHeight) mod = mod.fillMaxHeight()
     if (node.widthDp != null) mod = mod.width(node.widthDp.dp)
     if (node.heightDp != null) mod = mod.height(node.heightDp.dp)
-    if (node.weight) mod = mod.defaultWeight()
+    if (node.weight) mod = mod.fillMaxWidth()
     if (node.background != null) {
         mod = if (node.cornerRadius > 0 && Build.VERSION.SDK_INT >= 31)
             mod.background(parseColor(node.background, Color.Transparent))
@@ -141,7 +144,7 @@ fun RenderNode(node: Node, widgetId: Long) {
             color = ColorProvider(parseColor(node.color, Color(0xFF2E9E5B))),
             backgroundColor = ColorProvider(parseColor(node.background, Color.LightGray)),
         )
-        "spacer" -> Spacer(mod.defaultWeight())
+        "spacer" -> Spacer(mod.height(8.dp))
         "divider" -> Box(mod.fillMaxWidth().height(1.dp).background(Color.Gray)) {}
         "canvas" -> {
             val bmp = remember(node.raw.toString()) { CanvasDraw.bitmap(node) }
