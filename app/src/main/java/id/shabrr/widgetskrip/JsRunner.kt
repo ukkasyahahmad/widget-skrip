@@ -15,16 +15,29 @@ object JsRunner {
     // JavaScriptEngine butuh thread dengan Looper? Sandbox dibuat dari main thread aman.
     fun isSupported(): Boolean = try { JavaScriptSandbox.isSupported() } catch (e: Throwable) { false }
 
+    // Satu sandbox dipakai bersama; isolate baru per evaluasi.
+    // Membuat sandbox baru tiap evaluasi memicu "Binding to already bound service".
+    @Volatile private var sandboxFuture:
+        com.google.common.util.concurrent.ListenableFuture<JavaScriptSandbox>? = null
+
+    private suspend fun sandbox(context: Context): JavaScriptSandbox {
+        val f = sandboxFuture ?: synchronized(this) {
+            sandboxFuture ?: JavaScriptSandbox
+                .createConnectedInstanceAsync(context.applicationContext)
+                .also { sandboxFuture = it }
+        }
+        return f.await()
+    }
+
     private suspend fun eval(context: Context, code: String): String {
         check(isSupported()) { "JavaScriptEngine tidak didukung di perangkat ini (butuh WebView versi baru)" }
-        val sandbox = JavaScriptSandbox.createConnectedInstanceAsync(context).await()
+        val isolate = sandbox(context).createIsolate()
         try {
-            val isolate = sandbox.createIsolate()
             return withTimeout(1_000) {
                 isolate.evaluateJavaScriptAsync(code).await()
             }.also { check(it.length <= 1_000_000) { "Hasil skrip terlalu besar" } }
         } finally {
-            sandbox.close()
+            try { isolate.close() } catch (e: Exception) { }
         }
     }
 

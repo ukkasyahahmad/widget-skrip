@@ -97,6 +97,7 @@ fun App(openId: Long) {
             Examples.all.forEach { (nama, skrip) ->
                 Button(onClick = {
                     scope.launch {
+                      try {
                         val meta = JsRunner.meta(ctx, skrip)
                         val m = meta["meta"]!!.jsonObject
                         val id = dao.insert(WidgetEntity(
@@ -111,6 +112,9 @@ fun App(openId: Long) {
                         RefreshWorker.schedule(ctx, id, 60)
                         Engine.refresh(ctx, id)
                         screen = "detail:$id"
+                      } catch (e: Exception) {
+                        Toast.makeText(ctx, "Gagal: ${e.message}", Toast.LENGTH_LONG).show()
+                      }
                     }
                 }, modifier = Modifier.fillMaxWidth()) { Text(nama) }
             }
